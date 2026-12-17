@@ -40,9 +40,11 @@ final class Plugin implements EventSubscriberInterface, PluginInterface
 
         $io = $event->getIO();
         $process = new ProcessExecutor($io);
+        // Con la caché de Composer, un despliegue no depende de GitHub.
+        $cache = $event->getComposer()->getConfig()->get('cache-files-dir').'/niucode/laravel-typst';
 
         // No detiene a Composer: la extensión también se puede instalar en PHP.
-        if ($process->execute([PHP_BINARY, 'artisan', 'typst:install', '--no-interaction'], $output) !== 0) {
+        if ($process->execute([PHP_BINARY, 'artisan', 'typst:install', '--no-interaction', "--cache={$cache}"], $output) !== 0) {
             $io->writeError('<warning>No se pudo preparar ext-typst. Instálala en PHP o ejecuta «php artisan typst:install».</warning>');
             $output .= $process->getErrorOutput();
         }

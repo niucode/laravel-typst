@@ -17,22 +17,11 @@ use Throwable;
 final class InstallCommand extends Command
 {
     protected $signature = 'typst:install {--force : Descargar aunque ya esté disponible}
-        {--prune : Borrar los binarios de otras versiones}';
+        {--cache= : Carpeta donde guardar el zip para otras instalaciones}';
 
     protected $description = 'Descarga ext-typst para usarla sin instalarla en PHP';
 
     public function handle(Binary $binary, Factory $http, Filesystem $files): int
-    {
-        $status = $this->install($binary, $http, $files);
-
-        if ($status === self::SUCCESS && $this->option('prune')) {
-            $this->prune($binary, $files);
-        }
-
-        return $status;
-    }
-
-    private function install(Binary $binary, Factory $http, Filesystem $files): int
     {
         if (! $this->option('force')) {
             if (extension_loaded('typst')) {
@@ -61,14 +50,9 @@ final class InstallCommand extends Command
 
         try {
             $files->ensureDirectoryExists($temporary);
-            $this->line('Descargando ext-typst '.Binary::VERSION." para {$binary->platform}…");
 
             $zip = "{$temporary}/ext-typst.zip";
-            $http->sink($zip)->timeout(300)->get($binary->url())->throw();
-
-            if (! hash_equals($checksum, (string) hash_file('sha256', $zip))) {
-                throw new RuntimeException('la suma SHA-256 del archivo descargado no coincide');
-            }
+            $this->fetch($binary, $checksum, $zip, $http, $files);
 
             (new PharData($zip))->extractTo($temporary, $binary->entry());
             $this->check("{$temporary}/{$binary->entry()}");
@@ -88,12 +72,36 @@ final class InstallCommand extends Command
         return self::SUCCESS;
     }
 
-    private function prune(Binary $binary, Filesystem $files): void
+    /**
+     * Deja en `$zip` el archivo publicado, desde la caché si ya está en ella.
+     */
+    private function fetch(Binary $binary, string $checksum, string $zip, Factory $http, Filesystem $files): void
     {
-        foreach ($files->glob(dirname($binary->path).'/ext-typst-*.so') as $path) {
-            if (basename($path) !== basename($binary->path) && $files->delete($path)) {
-                $this->info("Se borró {$path}.");
-            }
+        $cache = $this->option('cache');
+        $cached = is_string($cache) && $cache !== '' ? "{$cache}/".basename($binary->url()) : null;
+
+        if ($cached !== null && is_file($cached) && hash_file('sha256', $cached) === $checksum) {
+            $this->line('Usando ext-typst '.Binary::VERSION." para {$binary->platform} desde la caché.");
+            $files->copy($cached, $zip);
+
+            return;
+        }
+
+        $this->line('Descargando ext-typst '.Binary::VERSION." para {$binary->platform}…");
+        $http->sink($zip)->timeout(300)->get($binary->url())->throw();
+
+        if (! hash_equals($checksum, (string) hash_file('sha256', $zip))) {
+            throw new RuntimeException('la suma SHA-256 del archivo descargado no coincide');
+        }
+
+        if ($cached !== null) {
+            // Sin caché, la instalación igual sirve.
+            rescue(function () use ($files, $zip, $cached): void {
+                $files->ensureDirectoryExists(dirname($cached));
+                $partial = $cached.'.'.bin2hex(random_bytes(6));
+                $files->copy($zip, $partial);
+                $files->move($partial, $cached);
+            }, report: false);
         }
     }
 

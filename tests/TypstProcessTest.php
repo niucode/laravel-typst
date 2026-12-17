@@ -63,6 +63,6 @@ final class TypstProcessTest extends TypstTest
     {
         $instalada = ini_get('extension_dir').'/typst.so';
 
-        return is_file($instalada) ? $instalada : Binary::current(storage_path('app/typst'))->path;
+        return is_file($instalada) ? $instalada : Binary::current()->path;
     }
 }

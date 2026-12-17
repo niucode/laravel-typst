@@ -46,25 +46,15 @@ pie install carthage-software/ext-typst
 
 Each PDF is generated in a separate PHP process, which adds a few tens of milliseconds per document. It requires `proc_open` and a command-line PHP of the same version as the site's; if it is not found, set its path in `TYPST_PHP_BINARY`.
 
-The binary matches the PHP version and the system, is verified against its SHA-256 checksum, and is stored in `storage/app/typst`. You can also download it yourself:
+The binary matches the PHP version and the system, is verified against its SHA-256 checksum, and is stored inside the package, in `vendor`: it is deleted along with it. The zip is kept in Composer's cache, so later deployments do not download it again. You can also download it yourself:
 
 ```bash
 php artisan typst:install
 ```
 
-A failed download does not stop Composer; it only shows a warning. Run the command when deploying in these cases:
+A failed download does not stop Composer; it only shows a warning. Run the command when deploying, after `composer install` and before activating the new release, to stop the deployment if the binary is missing: the command does exit with an error.
 
-- To stop the deployment if the binary is missing: the command does exit with an error.
-- If `vendor/` is built on another machine.
-- If the command-line PHP has the extension but the site's PHP does not; in that case, with `--force`.
-
-When the PHP or `ext-typst` version changes, the previous binary (about 41 MB) is kept, because another release of the site may still be using it. To delete all of them except the one for the PHP running the command, once the deployment is finished:
-
-```bash
-php artisan typst:install --prune
-```
-
-Do not use it if several PHP versions share the directory.
+If `vendor/` is built on another machine, that machine must have the same system, architecture and PHP version as the server. If the command-line PHP has the extension but the site's PHP does not, use `--force`.
 
 ### Configuration
 

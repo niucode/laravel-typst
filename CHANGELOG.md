@@ -1,5 +1,11 @@
 # Cambios
 
+## 0.3.0 - sin publicar
+
+- El binario de ext-typst queda en `vendor`, dentro del paquete, y no en `storage/app/typst`. Esa carpeta se puede borrar cuando ninguna versión activa del sitio use la 0.2.
+- El zip se guarda en la caché de Composer.
+- Se quitan `typst:install --prune` y la opción `typst.process.directory`, que ya no hacen falta.
+
 ## 0.2.1 - 2026-12-17
 
 - `typst:install --prune` borra los binarios de otras versiones.

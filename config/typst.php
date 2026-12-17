@@ -22,9 +22,6 @@ return [
     // proceso aparte, con el binario que descarga `php artisan typst:install`.
     'process' => [
 
-        // Debe conservarse entre despliegues.
-        'directory' => storage_path('app/typst'),
-
         // PHP de consola, de la misma versión que el del sitio; null lo busca.
         'php' => env('TYPST_PHP_BINARY'),
 

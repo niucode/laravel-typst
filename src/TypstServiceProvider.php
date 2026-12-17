@@ -18,9 +18,7 @@ final class TypstServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/typst.php', 'typst');
 
-        $this->app->singleton(Binary::class, static fn (Application $app): Binary => Binary::current(
-            $app->make('config')->string('typst.process.directory'),
-        ));
+        $this->app->singleton(Binary::class, static fn (): Binary => Binary::current());
 
         $this->app->singleton(Engine::class, static function (Application $app): Engine {
             /** @var array{templates: string, fonts: list<non-empty-string>, process: array{php: string|null, timeout: int|float|null}} $config */
