@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Niucode\Typst\Tests;
 
 use Composer\Composer;
+use Composer\Config;
 use Composer\IO\BufferIO;
 use Composer\Script\Event;
 use Composer\Script\ScriptEvents;
@@ -36,7 +37,7 @@ final class ComposerPluginTest extends TestCase
     {
         file_put_contents('artisan', '<?php echo implode(" ", array_slice($argv, 1));');
 
-        $this->assertSame("typst:install --no-interaction\n", $this->ejecutar());
+        $this->assertSame("typst:install --no-interaction --cache=/cache/niucode/laravel-typst\n", $this->ejecutar());
     }
 
     public function test_un_fallo_avisa_sin_detener_a_composer(): void
@@ -57,7 +58,11 @@ final class ComposerPluginTest extends TestCase
     private function ejecutar(): string
     {
         $io = new BufferIO;
-        (new Plugin)->install(new Event(ScriptEvents::POST_AUTOLOAD_DUMP, new Composer, $io));
+        $config = new Config(false);
+        $config->merge(['config' => ['cache-files-dir' => '/cache']]);
+        $composer = new Composer;
+        $composer->setConfig($config);
+        (new Plugin)->install(new Event(ScriptEvents::POST_AUTOLOAD_DUMP, $composer, $io));
 
         return $io->getOutput();
     }

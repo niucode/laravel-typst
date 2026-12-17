@@ -53,11 +53,12 @@ final readonly class Binary
         $this->path = "{$directory}/ext-typst-".self::VERSION."-{$platform}.so";
     }
 
-    public static function current(string $directory): self
+    public static function current(): self
     {
         $system = PHP_OS_FAMILY === 'Darwin' ? 'darwin-bsdlibc' : strtolower(PHP_OS_FAMILY).'-'.(self::isMusl() ? 'musl' : 'glibc');
 
-        return new self($directory, sprintf(
+        // Dentro del paquete, para que Composer lo borre junto con él.
+        return new self(dirname(__DIR__, 2).'/ext', sprintf(
             'php%d.%d-%s-%s%s',
             PHP_MAJOR_VERSION,
             PHP_MINOR_VERSION,

@@ -46,25 +46,15 @@ pie install carthage-software/ext-typst
 
 Cada PDF se genera en un proceso PHP aparte, lo que agrega unas decenas de milisegundos por documento. Requiere `proc_open` y PHP de consola de la misma versión que el del sitio; si no se encuentra, indica su ruta en `TYPST_PHP_BINARY`.
 
-El binario corresponde a la versión de PHP y al sistema, se comprueba con su suma SHA-256 y queda en `storage/app/typst`. También se puede descargar a mano:
+El binario corresponde a la versión de PHP y al sistema, se comprueba con su suma SHA-256 y queda dentro del paquete, en `vendor`: se borra junto con él. El zip se guarda en la caché de Composer, así que los despliegues siguientes no lo vuelven a descargar. También se puede descargar a mano:
 
 ```bash
 php artisan typst:install
 ```
 
-Un fallo en la descarga no detiene a Composer, solo muestra un aviso. Ejecuta el comando en el despliegue en estos casos:
+Un fallo en la descarga no detiene a Composer, solo muestra un aviso. Ejecuta el comando en el despliegue, después de `composer install` y antes de activar la versión nueva, para que se detenga si falta el binario: el comando sí termina con error.
 
-- Para que el despliegue se detenga si falta el binario: el comando sí termina con error.
-- Si `vendor/` se prepara en otra máquina.
-- Si el PHP de consola tiene la extensión y el del sitio no; en ese caso, con `--force`.
-
-Al cambiar de versión de PHP o de `ext-typst`, el binario anterior (unos 41 MB) se conserva, porque otra versión del sitio podría estar usándolo. Para borrar todos menos el del PHP que ejecuta el comando, al terminar el despliegue:
-
-```bash
-php artisan typst:install --prune
-```
-
-No lo uses si varias versiones de PHP comparten la carpeta.
+Si `vendor/` se prepara en otra máquina, debe tener el mismo sistema, arquitectura y versión de PHP que el servidor. Si el PHP de consola tiene la extensión y el del sitio no, usa `--force`.
 
 ### Configuración
 

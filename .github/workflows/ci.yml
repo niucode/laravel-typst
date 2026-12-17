@@ -30,8 +30,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: composer install --prefer-dist --no-interaction --no-progress
-      - run: vendor/bin/testbench typst:install
+      - run: vendor/bin/testbench typst:install --cache="$RUNNER_TEMP/typst"
         if: matrix.extension == 'descargada'
+      - name: Reinstalar desde la caché, sin red
+        run: vendor/bin/testbench typst:install --force --cache="$RUNNER_TEMP/typst"
+        if: matrix.extension == 'descargada'
+        env:
+          https_proxy: http://127.0.0.1:9
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: vendor/bin/phpunit
