@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.2.1 - sin publicar
+## 0.2.1 - 2026-12-17
 
 - `typst:install --prune` borra los binarios de otras versiones.
 - README en inglés; la versión en español está en `README.es.md`.
