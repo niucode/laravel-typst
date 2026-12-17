@@ -1,14 +1,23 @@
 {
     "name": "niucode/laravel-typst",
-    "description": "Genera PDF con plantillas Typst en Laravel, dentro del proceso PHP",
+    "description": "Genera PDF con plantillas Typst en Laravel",
     "type": "library",
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "ext-typst": "^0.6",
+        "ext-phar": "*",
+        "illuminate/console": "^13.0",
         "illuminate/contracts": "^13.0",
+        "illuminate/filesystem": "^13.0",
         "illuminate/http": "^13.0",
-        "illuminate/support": "^13.0"
+        "illuminate/support": "^13.0",
+        "symfony/process": "^7.4 || ^8.0"
+    },
+    "conflict": {
+        "ext-typst": "<0.6 || >=0.7"
+    },
+    "suggest": {
+        "ext-typst": "Genera el PDF en el mismo proceso, más rápido (^0.6)"
     },
     "require-dev": {
         "carthage-software/ext-typst-stubs": "^0.6",

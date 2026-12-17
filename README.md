@@ -1,20 +1,48 @@
 # laravel-typst
 
-Genera PDF en Laravel con plantillas [Typst](https://typst.app), dentro del proceso PHP. Usa la extensión [ext-typst](https://github.com/carthage-software/ext-typst): no hay navegador ni servicio externo.
+Genera PDF en Laravel con plantillas [Typst](https://typst.app), con la extensión [ext-typst](https://github.com/carthage-software/ext-typst): no hay navegador ni servicio externo.
 
 Conviene para informes con tablas largas, donde dompdf es lento o agota la memoria. Las vistas Blade no se reutilizan: cada informe se escribe en Typst.
 
 ## Instalación
 
-Requiere PHP 8.4 o superior, Laravel 13 y `ext-typst` 0.6:
+Requiere PHP 8.4 o superior y Laravel 13:
+
+```bash
+composer require niucode/laravel-typst
+```
+
+Además necesita `ext-typst` 0.6, de una de estas dos formas. El paquete usa la extensión si PHP la tiene instalada; si no, la descargada.
+
+| Sistema | amd64 (x86_64) | ARM64 |
+|---|---|---|
+| Linux, incluido Alpine | Sí | Sí |
+| macOS | No | Sí |
+| Windows | No | No |
+
+En Alpine con PHP 8.4 y 8.5 solo hay binarios sin ZTS; con PHP 8.6, solo con ZTS.
+
+### Instalar la extensión
+
+Es lo más rápido, y conviene para generar muchos documentos:
 
 ```bash
 pie install carthage-software/ext-typst
 ```
 
+### Sin instalarla
+
+Descarga el binario para la versión de PHP y el sistema del servidor, y comprueba su suma SHA-256:
+
 ```bash
-composer require niucode/laravel-typst
+php artisan typst:install
 ```
+
+Cada PDF se genera en un proceso PHP aparte, lo que agrega unas decenas de milisegundos por documento. Requiere `proc_open` y PHP de consola de la misma versión que el del sitio; si no se encuentra, indica su ruta en `TYPST_PHP_BINARY`.
+
+El binario queda en `storage/app/typst`. Ejecuta el comando en cada despliegue: no descarga nada si ya está, y trae el que corresponda al cambiar la versión de PHP o del paquete.
+
+### Configuración
 
 Para cambiar la configuración:
 

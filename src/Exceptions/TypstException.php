@@ -18,7 +18,7 @@ final class TypstException extends RuntimeException
 
     public static function missingExtension(): self
     {
-        return new self('La extensión ext-typst no está instalada: no se puede generar el PDF.');
+        return new self('No está ext-typst: instala la extensión o ejecuta «php artisan typst:install».');
     }
 
     public static function invalidName(string $template): self
@@ -39,6 +39,11 @@ final class TypstException extends RuntimeException
     public static function tooManyValues(int $max): self
     {
         return new self("El documento supera el máximo de {$max} valores. Genéralo en una cola y sube el límite con withMaxValues().");
+    }
+
+    public static function process(string $subject, Throwable $cause): self
+    {
+        return new self("Falló el proceso que genera el PDF con {$subject}.", 0, $cause);
     }
 
     /**

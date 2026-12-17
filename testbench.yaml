@@ -1,0 +1,2 @@
+providers:
+  - Niucode\Typst\TypstServiceProvider

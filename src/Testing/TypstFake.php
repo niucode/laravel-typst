@@ -66,7 +66,7 @@ final class TypstFake extends Typst
      */
     private function record(?string $template, array $data): Pdf
     {
-        $this->inputs($data);
+        $this->encode($data);
         $this->rendered->append(['template' => $template, 'data' => $data]);
 
         return new Pdf('%PDF-fake', 1);
