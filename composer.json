@@ -1,0 +1,48 @@
+{
+    "name": "niucode/laravel-typst",
+    "description": "Genera PDF con plantillas Typst en Laravel, dentro del proceso PHP",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "ext-typst": "^0.6",
+        "illuminate/contracts": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/support": "^13.0"
+    },
+    "require-dev": {
+        "carthage-software/ext-typst-stubs": "^0.6",
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
+        "orchestra/testbench": "^11.0",
+        "phpunit/phpunit": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Niucode\\Typst\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Niucode\\Typst\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Niucode\\Typst\\TypstServiceProvider"
+            ],
+            "aliases": {
+                "Typst": "Niucode\\Typst\\Facades\\Typst"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}
