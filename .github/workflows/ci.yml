@@ -10,11 +10,13 @@ permissions:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
         php: ["8.4", "8.5"]
+        extension: [instalada, descargada]
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -23,10 +25,13 @@ jobs:
           extensions: gd
           tools: pie
           coverage: none
-      - run: pie install carthage-software/ext-typst
+      - run: sudo --preserve-env=GITHUB_TOKEN pie install carthage-software/ext-typst
+        if: matrix.extension == 'instalada'
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: vendor/bin/testbench typst:install
+        if: matrix.extension == 'descargada'
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
       - run: vendor/bin/phpunit
