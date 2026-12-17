@@ -124,7 +124,7 @@ Typst::withTags()->pdf('informes.caja', $datos);
 
 ## Errores
 
-`TypstException` no incluye el detalle de Typst en su mensaje, porque puede citar datos del documento. Está en `$e->diagnostics`, como `archivo:línea:columna: mensaje`, y en la excepción previa. Ten en cuenta que Sentry también envía la excepción previa.
+`TypstException` no incluye el detalle de Typst en su mensaje, porque puede citar datos del documento. Está en `$e->diagnostics`, como `archivo:línea:columna: mensaje`, y en la excepción previa. Ten en cuenta que los registros de errores suelen incluir también la excepción previa.
 
 ## Tests
 
