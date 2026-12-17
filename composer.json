@@ -1,10 +1,11 @@
 {
     "name": "niucode/laravel-typst",
     "description": "Genera PDF con plantillas Typst en Laravel",
-    "type": "library",
+    "type": "composer-plugin",
     "license": "MIT",
     "require": {
         "php": "^8.4",
+        "composer-plugin-api": "^2.2",
         "ext-phar": "*",
         "illuminate/console": "^13.0",
         "illuminate/contracts": "^13.0",
@@ -21,6 +22,7 @@
     },
     "require-dev": {
         "carthage-software/ext-typst-stubs": "^0.6",
+        "composer/composer": "^2.2",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.0",
         "orchestra/testbench": "^11.0",
@@ -37,6 +39,7 @@
         }
     },
     "extra": {
+        "class": "Niucode\\Typst\\Composer\\Plugin",
         "laravel": {
             "providers": [
                 "Niucode\\Typst\\TypstServiceProvider"

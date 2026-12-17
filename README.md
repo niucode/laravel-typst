@@ -12,7 +12,15 @@ Requiere PHP 8.4 o superior y Laravel 13:
 composer require niucode/laravel-typst
 ```
 
-Además necesita `ext-typst` 0.6, de una de estas dos formas. El paquete usa la extensión si PHP la tiene instalada; si no, la descargada.
+Composer pregunta si confías en el plugin del paquete. Al aceptarlo, cada `composer install` o `update` comprueba si PHP tiene `ext-typst` 0.6 y, si falta, descarga su binario.
+
+Para instalarlo sin preguntas, por ejemplo en un CI, autoriza antes el plugin. Si no lo haces, Composer se detiene con un error:
+
+```bash
+composer config allow-plugins.niucode/laravel-typst true
+```
+
+Con `false` en lugar de `true`, el paquete se instala sin el plugin y la descarga se hace a mano.
 
 | Sistema | amd64 (x86_64) | ARM64 |
 |---|---|---|
@@ -24,25 +32,29 @@ En Linux amd64, el binario de `ext-typst` 0.6.0 requiere glibc 2.43 o superior, 
 
 En Alpine con PHP 8.4 y 8.5 solo hay binarios sin ZTS; con PHP 8.6, solo con ZTS.
 
-### Instalar la extensión
+### Con la extensión instalada en PHP
 
-Es lo más rápido, y conviene para generar muchos documentos:
+Es lo más rápido, y conviene para generar muchos documentos. Si está instalada, el paquete la usa y no descarga nada:
 
 ```bash
 pie install carthage-software/ext-typst
 ```
 
-### Sin instalarla
+### Con el binario descargado
 
-Descarga el binario para la versión de PHP y el sistema del servidor, y comprueba su suma SHA-256:
+Cada PDF se genera en un proceso PHP aparte, lo que agrega unas decenas de milisegundos por documento. Requiere `proc_open` y PHP de consola de la misma versión que el del sitio; si no se encuentra, indica su ruta en `TYPST_PHP_BINARY`.
+
+El binario corresponde a la versión de PHP y al sistema, se comprueba con su suma SHA-256 y queda en `storage/app/typst`. También se puede descargar a mano:
 
 ```bash
 php artisan typst:install
 ```
 
-Cada PDF se genera en un proceso PHP aparte, lo que agrega unas decenas de milisegundos por documento. Requiere `proc_open` y PHP de consola de la misma versión que el del sitio; si no se encuentra, indica su ruta en `TYPST_PHP_BINARY`.
+Un fallo en la descarga no detiene a Composer, solo muestra un aviso. Ejecuta el comando en el despliegue en estos casos:
 
-El binario queda en `storage/app/typst`. Ejecuta el comando en cada despliegue: no descarga nada si ya está, y trae el que corresponda al cambiar la versión de PHP o del paquete.
+- Para que el despliegue se detenga si falta el binario: el comando sí termina con error.
+- Si `vendor/` se prepara en otra máquina.
+- Si el PHP de consola tiene la extensión y el del sitio no; en ese caso, con `--force`.
 
 ### Configuración
 
