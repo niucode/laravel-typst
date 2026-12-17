@@ -11,7 +11,7 @@ use Niucode\Typst\Facades\Typst;
 use Niucode\Typst\Literal;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-final class TypstTest extends TestCase
+class TypstTest extends TestCase
 {
     private const array DATOS = ['titulo' => 'Caja #1 *año*', 'filas' => [['Venta', '1.000'], ['Compra', '500']]];
 

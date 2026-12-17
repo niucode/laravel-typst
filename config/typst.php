@@ -18,4 +18,19 @@ return [
     // agotaría la del servidor sin que PHP lo detenga.
     'max_values' => env('TYPST_MAX_VALUES', 20000),
 
+    // Solo si ext-typst no está instalada en PHP: cada PDF se genera en un
+    // proceso aparte, con el binario que descarga `php artisan typst:install`.
+    'process' => [
+
+        // Debe conservarse entre despliegues.
+        'directory' => storage_path('app/typst'),
+
+        // PHP de consola, de la misma versión que el del sitio; null lo busca.
+        'php' => env('TYPST_PHP_BINARY'),
+
+        // Segundos por documento; null lo quita.
+        'timeout' => 120,
+
+    ],
+
 ];
