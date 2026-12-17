@@ -16,11 +16,23 @@ use Throwable;
 
 final class InstallCommand extends Command
 {
-    protected $signature = 'typst:install {--force : Descargar aunque ya esté disponible}';
+    protected $signature = 'typst:install {--force : Descargar aunque ya esté disponible}
+        {--prune : Borrar los binarios de otras versiones}';
 
     protected $description = 'Descarga ext-typst para usarla sin instalarla en PHP';
 
     public function handle(Binary $binary, Factory $http, Filesystem $files): int
+    {
+        $status = $this->install($binary, $http, $files);
+
+        if ($status === self::SUCCESS && $this->option('prune')) {
+            $this->prune($binary, $files);
+        }
+
+        return $status;
+    }
+
+    private function install(Binary $binary, Factory $http, Filesystem $files): int
     {
         if (! $this->option('force')) {
             if (extension_loaded('typst')) {
@@ -74,6 +86,15 @@ final class InstallCommand extends Command
         $this->info("ext-typst quedó en {$binary->path}.");
 
         return self::SUCCESS;
+    }
+
+    private function prune(Binary $binary, Filesystem $files): void
+    {
+        foreach ($files->glob(dirname($binary->path).'/ext-typst-*.so') as $path) {
+            if (basename($path) !== basename($binary->path) && $files->delete($path)) {
+                $this->info("Se borró {$path}.");
+            }
+        }
     }
 
     private function check(string $extension): void

@@ -1,160 +1,170 @@
 # laravel-typst
 
-Genera PDF en Laravel con plantillas [Typst](https://typst.app), con la extensión [ext-typst](https://github.com/carthage-software/ext-typst): no hay navegador ni servicio externo.
+English | [Español](README.es.md)
 
-Conviene para informes con tablas largas, donde dompdf es lento o agota la memoria. Las vistas Blade no se reutilizan: cada informe se escribe en Typst.
+Generate PDFs in Laravel from [Typst](https://typst.app) templates, using the [ext-typst](https://github.com/carthage-software/ext-typst) extension: no browser and no external service.
 
-## Instalación
+It suits reports with long tables, where dompdf is slow or runs out of memory. Blade views are not reused: each report is written in Typst.
 
-Requiere PHP 8.4 o superior y Laravel 13:
+## Installation
+
+Requires PHP 8.4 or later and Laravel 13:
 
 ```bash
 composer require niucode/laravel-typst
 ```
 
-Composer pregunta si confías en el plugin del paquete. Al aceptarlo, cada `composer install` o `update` comprueba si PHP tiene `ext-typst` 0.6 y, si falta, descarga su binario.
+Composer asks whether you trust the package's plugin. Once you accept, every `composer install` or `update` checks whether PHP has `ext-typst` 0.6 and downloads its binary if it is missing.
 
-Para instalarlo sin preguntas, por ejemplo en un CI, autoriza antes el plugin. Si no lo haces, Composer se detiene con un error:
+To install without prompts, for example in CI, allow the plugin first. Otherwise Composer stops with an error:
 
 ```bash
 composer config allow-plugins.niucode/laravel-typst true
 ```
 
-Con `false` en lugar de `true`, el paquete se instala sin el plugin y la descarga se hace a mano.
+With `false` instead of `true`, the package is installed without the plugin and you download the binary yourself.
 
-| Sistema | amd64 (x86_64) | ARM64 |
+| System | amd64 (x86_64) | ARM64 |
 |---|---|---|
-| Linux, incluido Alpine | Sí | Sí |
-| macOS | No | Sí |
+| Linux, including Alpine | Yes | Yes |
+| macOS | No | Yes |
 | Windows | No | No |
 
-En Linux amd64, el binario de `ext-typst` 0.6.0 requiere glibc 2.43 o superior, como la de Ubuntu 26.04: no carga en Ubuntu 24.04. En ARM64 basta con glibc 2.35.
+On Linux amd64, the `ext-typst` 0.6.0 binary requires glibc 2.43 or later, as in Ubuntu 26.04: it does not load on Ubuntu 24.04. On ARM64, glibc 2.35 is enough.
 
-En Alpine con PHP 8.4 y 8.5 solo hay binarios sin ZTS; con PHP 8.6, solo con ZTS.
+On Alpine, PHP 8.4 and 8.5 only have non-ZTS binaries; PHP 8.6 only has ZTS ones.
 
-### Con la extensión instalada en PHP
+### With the extension installed in PHP
 
-Es lo más rápido, y conviene para generar muchos documentos. Si está instalada, el paquete la usa y no descarga nada:
+This is the fastest option, and the best one for generating many documents. When it is installed, the package uses it and downloads nothing:
 
 ```bash
 pie install carthage-software/ext-typst
 ```
 
-### Con el binario descargado
+### With the downloaded binary
 
-Cada PDF se genera en un proceso PHP aparte, lo que agrega unas decenas de milisegundos por documento. Requiere `proc_open` y PHP de consola de la misma versión que el del sitio; si no se encuentra, indica su ruta en `TYPST_PHP_BINARY`.
+Each PDF is generated in a separate PHP process, which adds a few tens of milliseconds per document. It requires `proc_open` and a command-line PHP of the same version as the site's; if it is not found, set its path in `TYPST_PHP_BINARY`.
 
-El binario corresponde a la versión de PHP y al sistema, se comprueba con su suma SHA-256 y queda en `storage/app/typst`. También se puede descargar a mano:
+The binary matches the PHP version and the system, is verified against its SHA-256 checksum, and is stored in `storage/app/typst`. You can also download it yourself:
 
 ```bash
 php artisan typst:install
 ```
 
-Un fallo en la descarga no detiene a Composer, solo muestra un aviso. Ejecuta el comando en el despliegue en estos casos:
+A failed download does not stop Composer; it only shows a warning. Run the command when deploying in these cases:
 
-- Para que el despliegue se detenga si falta el binario: el comando sí termina con error.
-- Si `vendor/` se prepara en otra máquina.
-- Si el PHP de consola tiene la extensión y el del sitio no; en ese caso, con `--force`.
+- To stop the deployment if the binary is missing: the command does exit with an error.
+- If `vendor/` is built on another machine.
+- If the command-line PHP has the extension but the site's PHP does not; in that case, with `--force`.
 
-### Configuración
+When the PHP or `ext-typst` version changes, the previous binary (about 41 MB) is kept, because another release of the site may still be using it. To delete all of them except the one for the PHP running the command, once the deployment is finished:
 
-Para cambiar la configuración:
+```bash
+php artisan typst:install --prune
+```
+
+Do not use it if several PHP versions share the directory.
+
+### Configuration
+
+To change the configuration:
 
 ```bash
 php artisan vendor:publish --tag=typst-config
 ```
 
-## Uso
+## Usage
 
-Las plantillas van en `resources/typst`. Leen sus datos así:
+Templates live in `resources/typst`. They read their data like this:
 
 ```typst
-// resources/typst/informes/caja.typ
+// resources/typst/reports/cash.typ
 #let d = json(bytes(sys.inputs.data))
 
 #set page(paper: "us-letter")
-#set text(font: "DejaVu Sans", size: 9pt, lang: "es")
+#set text(font: "DejaVu Sans", size: 9pt)
 
-= #d.titulo
+= #d.title
 
 #table(
   columns: (1fr, auto),
-  table.header[Glosa][Monto],
-  ..d.filas.flatten(),
+  table.header[Description][Amount],
+  ..d.rows.flatten(),
 )
 ```
 
-Los puntos del nombre son carpetas:
+Dots in the name are directories:
 
 ```php
 use Niucode\Typst\Facades\Typst;
 
-$pdf = Typst::pdf('informes.caja', ['titulo' => 'Libro de caja', 'filas' => $filas]);
+$pdf = Typst::pdf('reports.cash', ['title' => 'Cash book', 'rows' => $rows]);
 
-return $pdf;                          // se abre en el navegador
-return $pdf->download('caja.pdf');    // se descarga
-Storage::put('caja.pdf', $pdf->contents);
-$pdf->pages;                          // cantidad de páginas
+return $pdf;                          // opens in the browser
+return $pdf->download('cash.pdf');    // downloads
+Storage::put('cash.pdf', $pdf->contents);
+$pdf->pages;                          // number of pages
 ```
 
-También se puede inyectar `Niucode\Typst\Typst`.
+You can also inject `Niucode\Typst\Typst`.
 
-### Datos
+### Data
 
-- Se admiten escalares, arreglos, colecciones, modelos y enums con valor. Llegan como datos: nunca se interpretan como marcado.
-- Las fechas se rechazan: pásalas como texto, ya formateadas y en su zona horaria.
-- Los montos conviene formatearlos en PHP.
-- Una imagen que no está en la carpeta de plantillas se pasa con `new Bytes($contenido)` y se usa con `image(bytes(d.logo))`.
+- Scalars, arrays, collections, models and backed enums are accepted. They arrive as data and are never interpreted as markup.
+- Dates are rejected: pass them as text, already formatted and in their time zone.
+- Amounts are best formatted in PHP.
+- An image outside the templates directory is passed as `new Bytes($contents)` and used with `image(bytes(d.logo))`.
 
-### Código Typst generado desde PHP
+### Typst code generated from PHP
 
 ```php
-Typst::pdfFromSource('= '.Literal::markup($titulo));
+Typst::pdfFromSource('= '.Literal::markup($title));
 ```
 
-Todo dato intercalado debe pasar por `Literal`.
+Any interpolated value must go through `Literal`.
 
-## Informes grandes
+## Large reports
 
-`memory_limit` no cuenta la memoria de Typst. Como referencia, una tabla de 6.000 filas y 9 columnas usa cerca de 800 MB. Por eso un documento admite hasta 20.000 valores (`typst.max_values`); una imagen cuenta como uno.
+`memory_limit` does not account for Typst's memory. As a reference, a table with 6,000 rows and 9 columns uses about 800 MB. For that reason a document accepts up to 20,000 values (`typst.max_values`); an image counts as one.
 
-Para superar el límite, genera el PDF en una cola cuyo servidor tenga memoria suficiente:
+To exceed the limit, generate the PDF in a queue whose server has enough memory:
 
 ```php
-Typst::withMaxValues(60_000)->pdf('informes.caja', $datos);
+Typst::withMaxValues(60_000)->pdf('reports.cash', $data);
 ```
 
-La memoria se libera después de cada documento.
+Memory is released after each document.
 
-## Accesibilidad
+## Accessibility
 
-El etiquetado para lectores de pantalla está desactivado, porque puede multiplicar el tamaño del PDF. Se activa con `typst.tagged` o por documento:
+Tagging for screen readers is off, because it can multiply the size of the PDF. Enable it with `typst.tagged` or per document:
 
 ```php
-Typst::withTags()->pdf('informes.caja', $datos);
+Typst::withTags()->pdf('reports.cash', $data);
 ```
 
-## Errores
+## Errors
 
-`TypstException` no incluye el detalle de Typst en su mensaje, porque puede citar datos del documento. Está en `$e->diagnostics`, como `archivo:línea:columna: mensaje`, y en la excepción previa. Ten en cuenta que los registros de errores suelen incluir también la excepción previa.
+The message of `TypstException` is in Spanish and leaves out Typst's details, because they may quote data from the document. They are in `$e->diagnostics`, as `file:line:column: message`, and in the previous exception. Keep in mind that error logs usually include the previous exception too.
 
-## Tests
+## Testing
 
 ```php
 $typst = Typst::fake();
 
-$this->get('/informes/caja')->assertOk();
+$this->get('/reports/cash')->assertOk();
 
-$typst->assertRendered('informes.caja', fn (array $datos) => $datos['titulo'] === 'Libro de caja');
+$typst->assertRendered('reports.cash', fn (array $data) => $data['title'] === 'Cash book');
 ```
 
-El doble no compila, pero sí comprueba que la plantilla exista y que los datos sean válidos.
+The fake does not compile, but it does check that the template exists and that the data is valid.
 
-## Fuentes
+## Fonts
 
-Incluye DejaVu Sans y Liberation Sans. Las demás se agregan en `typst.fonts`. Las del sistema no se usan, así que el PDF sale igual en todos los servidores.
+DejaVu Sans and Liberation Sans are included. Add others in `typst.fonts`. System fonts are not used, so the PDF looks the same on every server.
 
-## Desarrollo
+## Development
 
 ```bash
 composer test
@@ -162,6 +172,6 @@ composer analyse
 composer format
 ```
 
-## Licencia
+## License
 
-[MIT](LICENSE). Las fuentes incluidas conservan las suyas: [DejaVu](fonts/LICENSE-DejaVu) y [Liberation](fonts/LICENSE-Liberation).
+[MIT](LICENSE). The bundled fonts keep their own licenses: [DejaVu](fonts/LICENSE-DejaVu) and [Liberation](fonts/LICENSE-Liberation).

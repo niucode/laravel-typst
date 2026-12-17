@@ -1,8 +1,12 @@
 {
     "name": "niucode/laravel-typst",
-    "description": "Genera PDF con plantillas Typst en Laravel",
+    "description": "Generate PDFs from Typst templates in Laravel",
+    "keywords": ["laravel", "typst", "pdf", "reports"],
     "type": "composer-plugin",
     "license": "MIT",
+    "authors": [
+        { "name": "NiuCode", "homepage": "https://github.com/niucode" }
+    ],
     "require": {
         "php": "^8.4",
         "composer-plugin-api": "^2.2",
