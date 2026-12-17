@@ -20,6 +20,8 @@ Además necesita `ext-typst` 0.6, de una de estas dos formas. El paquete usa la 
 | macOS | No | Sí |
 | Windows | No | No |
 
+En Linux amd64, el binario de `ext-typst` 0.6.0 requiere glibc 2.43 o superior, como la de Ubuntu 26.04: no carga en Ubuntu 24.04. En ARM64 basta con glibc 2.35.
+
 En Alpine con PHP 8.4 y 8.5 solo hay binarios sin ZTS; con PHP 8.6, solo con ZTS.
 
 ### Instalar la extensión
